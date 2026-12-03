@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNKNOWN — Don't Look Back</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #020203;
+    color: #ddd;
+    font-family: monospace;
+    overflow: hidden;
+}
+
+.screen {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    text-align: center;
+}
+
+.logo {
+    color: #9e202a;
+    letter-spacing: 6px;
+    font-size: 11px;
+    margin-bottom: 35px;
+}
+
+h1 {
+    font-size: 36px;
+    letter-spacing: 5px;
+}
+
+.sub {
+    color: #646774;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 20px;
+}
+
+.line {
+    width: 90%;
+    max-width: 350px;
+    height: 1px;
+    background: #292a30;
+    margin: 35px 0;
+}
+
+button {
+    background: #28090d;
+    border: 1px solid #8e2029;
+    color: white;
+    padding: 17px 38px;
+    letter-spacing: 4px;
+    font-family: monospace;
+}
+
+#terminal {
+    display: none;
+    width: 100%;
+    max-width: 460px;
+    text-align: left;
+}
+
+.header {
+    color: #d73540;
+    border-bottom: 1px solid #333;
+    padding-bottom: 15px;
+}
+
+#logs {
+    margin-top: 25px;
+    font-size: 12px;
+    line-height: 2.4;
+    min-height: 220px;
+    color: #858b96;
+}
+
+.red {
+    color: #e33b46;
+}
+
+.progress {
+    height: 2px;
+    background: #25252a;
+    margin-top: 20px;
+}
+
+#bar {
+    height: 100%;
+    width: 0;
+    background: #d32b35;
+    transition: width .8s;
+}
+
+#messageScreen {
+    display: none;
+}
+
+#message {
+    font-size: clamp(22px, 7vw, 34px);
+    line-height: 1.6;
+    max-width: 400px;
+    color: #ddd;
+}
+
+#jump {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #080000;
+    align-items: center;
+    justify-content: center;
+}
+
+#jump.show {
+    display: flex;
+    animation: appear .1s;
+}
+
+@keyframes appear {
+    from {opacity:0}
+    to {opacity:1}
+}
+
+.monster {
+    position: relative;
+    width: min(95vw, 600px);
+    aspect-ratio: 1;
+    border-radius: 48%;
+    background: radial-gradient(
+        ellipse at 50% 45%,
+        #484040,
+        #211719 43%,
+        #050303 75%
+    );
+    box-shadow: 0 0 100px #a00000;
+}
+
+.eye {
+    position: absolute;
+    top: 33%;
+    width: 24%;
+    height: 17%;
+    background: #e6d9d0;
+    border-radius: 50%;
+    box-shadow: 0 0 22px red;
+}
+
+.eye.left {left:17%}
+.eye.right {right:17%}
+
+.pupil {
+    position: absolute;
+    width: 42%;
+    height: 90%;
+    left: 29%;
+    top: 5%;
+    background: #850000;
+    border-radius: 50%;
+}
+
+.pupil:after {
+    content: "";
+    position: absolute;
+    width: 35%;
+    height: 35%;
+    background: black;
+    border-radius: 50%;
+    top: 35%;
+    left: 33%;
+}
+
+.nose {
+    position: absolute;
+    top: 51%;
+    left: 43%;
+    width: 14%;
+    height: 12%;
+    background: #13090a;
+    clip-path: polygon(50% 0,0 100%,100% 100%);
+}
+
+.mouth {
+    position: absolute;
+    left: 23%;
+    top: 67%;
+    width: 54%;
+    height: 21%;
+    background: black;
+    border-radius: 15% 15% 50% 50%;
+    border: 3px solid #74151c;
+}
+
+.teeth {
+    width: 100%;
+    height: 25%;
+    background: repeating-linear-gradient(
+        90deg,
+        #ddd 0px,
+        #ddd 12px,
+        #170707 13px,
+        #170707 17px
+    );
+}
+
+#jumpText {
+    position: absolute;
+    bottom: 4%;
+    color: #e32b35;
+    letter-spacing: 5px;
+    font-size: 13px;
+}
+
+/* ХАОС */
+
+#chaos {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: black;
+    z-index: 200;
+    overflow: hidden;
+}
+
+.symbol {
+    position: absolute;
+    color: #d32635;
+    font-size: 23px;
+    font-weight: bold;
+    animation: symbolMove .3s infinite alternate;
+    text-shadow: 0 0 12px red;
+}
+
+@keyframes symbolMove {
+    from {
+        transform: translate(-10px,-10px) rotate(-25deg);
+    }
+    to {
+        transform: translate(15px,15px) rotate(35deg);
+    }
+}
+
+#chaosMessage {
+    position: absolute;
+    top: 43%;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: clamp(20px, 6vw, 35px);
+    z-index: 2;
+    text-shadow: 0 0 15px red;
+}
+
+#crash {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: #050505;
+    color: #d32c37;
+    padding: 35px 20px;
+    font-size: 13px;
+    line-height: 2;
+}
+
+#crash h2 {
+    margin-bottom: 30px;
+    font-size: 22px;
+}
+
+#crash .gray {
+    color: #666;
+}
+
+body.shake {
+    animation: shake .1s 5;
+}
+
+@keyframes shake {
+    0% {transform:translateX(0)}
+    25% {transform:translateX(-8px)}
+    50% {transform:translateX(8px)}
+    75% {transform:translateX(-5px)}
+    100% {transform:translateX(0)}
+}
+
+.flash {
+    animation: flash .15s infinite;
+}
+
+@keyframes flash {
+    0% {background:black}
+    50% {background:#270000}
+    100% {background:black}
+}
+</style>
+</head>
+
+<body>
+
+<div class="screen" id="start">
+
+    <div class="logo">UNKNOWN NETWORK</div>
+
+    <h1>DON'T LOOK<br>BACK</h1>
+
+    <div class="sub">PRIVATE CONNECTION</div>
+
+    <div class="line"></div>
+
+    <button onclick="start()">CONNECT</button>
+
+    <div class="sub">SESSION WAITING...</div>
+
+</div>
+
+<div class="screen" id="terminalScreen">
+
+    <div id="terminal">
+
+        <div class="header">UNKNOWN / SYSTEM</div>
+
+        <div id="logs"></div>
+
+        <div class="progress">
+            <div id="bar"></div>
+        </div>
+
+        <div class="sub" id="percent">INITIALIZING</div>
+
+    </div>
+
+</div>
+
+<div class="screen" id="messageScreen">
+
+    <div class="logo">UNKNOWN NETWORK</div>
+
+    <div id="message">...</div>
+
+    <div class="line"></div>
+
+    <div class="sub" id="sub"></div>
+
+</div>
+
+<div id="jump">
+
+    <div class="monster">
+
+        <div class="eye left">
+            <div class="pupil"></div>
+        </div>
+
+        <div class="eye right">
+            <div class="pupil"></div>
+        </div>
+
+        <div class="nose"></div>
+
+        <div class="mouth">
+            <div class="teeth"></div>
+        </div>
+
+    </div>
+
+    <div id="jumpText">I SEE YOU</div>
+
+</div>
+
+<div id="chaos">
+    <div id="chaosMessage"></div>
+</div>
+
+<div id="crash">
+    <h2>FATAL SYSTEM ERROR</h2>
+
+    <div>UNKNOWN PROCESS DETECTED</div>
+    <div>SESSION CORRUPTED</div>
+    <div>CONNECTION LOST</div>
+    <br>
+    <div class="gray">ERROR CODE: 0x0000UNKNOWN</div>
+    <div class="gray">RESTART FAILED</div>
+    <br>
+    <div>...</div>
+    <div>...</div>
+    <div>...</div>
+    <br>
+    <div class="gray">END OF TRANSMISSION</div>
+</div>
+
+<script>
+
+const sleep = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+function show(id) {
+    document.querySelectorAll(".screen").forEach(el => {
+        el.style.display = "none";
+    });
+
+    document.getElementById(id).style.display = "flex";
+}
+
+function sound() {
+    try {
+        const ctx = new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sawtooth";
+
+        osc.frequency.setValueAtTime(150, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(
+            35, ctx.currentTime + 1.3
+        );
+
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(
+            0.7, ctx.currentTime + 0.04
+        );
+        gain.gain.exponentialRampToValueAtTime(
+            0.001, ctx.currentTime + 1.3
+        );
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        osc.stop(ctx.currentTime + 1.3);
+
+    } catch(e) {}
+}
+
+async function start() {
+
+    const visited =
+        localStorage.getItem("unknown_visited");
+
+    localStorage.setItem("unknown_visited", "yes");
+
+    if (visited === "yes") {
+        await repeatVisit();
+    } else {
+        await firstVisit();
+    }
+
+}
+
+async function firstVisit() {
+
+    show("terminalScreen");
+
+    document.getElementById("terminal").style.display =
+        "block";
+
+    const logs = [
+        "[SYSTEM] Initializing...",
+        "[NETWORK] Connecting...",
+        "[SERVER] Connection established.",
+        "[SYSTEM] Analyzing virtual session...",
+        "[WARNING] Unknown signal.",
+        "[SYSTEM] Signal detected.",
+        "[WARNING] Unknown process.",
+        "[SYSTEM] Incoming transmission...",
+        "[ERROR] Connection cannot be closed."
+    ];
+
+    for (let i = 0; i < logs.length; i++) {
+
+        await sleep(1200);
+
+        const line = document.createElement("div");
+
+        line.textContent = "> " + logs[i];
+
+        if (logs[i].includes("WARNING") ||
+            logs[i].includes("ERROR")) {
+            line.className = "red";
+        }
+
+        document.getElementById("logs").appendChild(line);
+
+        const p = Math.round(
+            (i + 1) / logs.length * 100
+        );
+
+        document.getElementById("bar").style.width =
+            p + "%";
+
+        document.getElementById("percent").textContent =
+            "PROCESSING " + p + "%";
+    }
+
+    await sleep(1500);
+
+    show("messageScreen");
+
+    const scenes = [
+        ["Ты здесь?", "SIGNAL RECEIVED"],
+        ["Я долго тебя искала.", "UNKNOWN CONNECTION"],
+        ["Почему ты открыл эту страницу?", "SESSION ACTIVE"],
+        ["Не закрывай сайт.", "WAIT..."],
+        ["Я всё ещё здесь.", "SIGNAL LOST"],
+        ["Посмотри на экран.", "FINAL TRANSMISSION"],
+        ["НЕ ОБОРАЧИВАЙСЯ.", ""],
+        ["ПОЗДНО.", "CONNECTION TERMINATED"]
+    ];
+
+    for (const scene of scenes) {
+        document.getElementById("message").textContent =
+            scene[0];
+
+        document.getElementById("sub").textContent =
+            scene[1];
+
+        await sleep(2600);
+    }
+
+    await jumpscare();
+
+    await sleep(1300);
+
+    await afterScare();
+
+}
+
+async function jumpscare() {
+
+    document.getElementById("messageScreen").style.display =
+        "none";
+
+    document.getElementById("jump").classList.add("show");
+
+    document.body.classList.add("shake");
+
+    sound();
+
+}
+
+async function afterScare() {
+
+    document.getElementById("jump").classList.remove("show");
+
+    document.body.classList.remove("shake");
+
+    show("messageScreen");
+
+    const message = document.getElementById("message");
+    const sub = document.getElementById("sub");
+
+    const scenes = [
+        ["Ты смеёшься.", ""],
+        ["Но...", ""],
+        ["Ты уверен, что ты в безопасности?", ""],
+        ["Я всё ещё здесь.", "SIGNAL ACTIVE"],
+        ["Ты вернёшься.", ""]
+    ];
+
+    for (const scene of scenes) {
+
+        message.textContent = scene[0];
+        sub.textContent = scene[1];
+
+        await sleep(2200);
+
+    }
+
+    await chaos();
+
+}
+
+async function repeatVisit() {
+
+    show("messageScreen");
+
+    document.getElementById("message").textContent =
+        "ОНО НАЙДЁТ ТЕБЯ.";
+
+    document.getElementById("sub").textContent =
+        "ТЫ УЖЕ БЫЛ ЗДЕСЬ.";
+
+    await sleep(3500);
+
+    document.getElementById("message").textContent =
+        "ТЫ ДУМАЛ, Я ЗАБЫЛА?";
+
+    document.getElementById("sub").textContent =
+        "SESSION RECOGNIZED";
+
+    await sleep(3000);
+
+    document.getElementById("message").textContent =
+        "ТЕПЕРЬ СЛИШКОМ ПОЗДНО.";
+
+    document.getElementById("sub").textContent = "";
+
+    await sleep(2000);
+
+    await chaos();
+
+}
+
+async function chaos() {
+
+    document.querySelectorAll(".screen").forEach(el => {
+        el.style.display = "none";
+    });
+
+    const chaosBox = document.getElementById("chaos");
+
+    chaosBox.style.display = "block";
+    chaosBox.classList.add("flash");
+
+    const symbols = [
+        "Ж", "Ж", "0", "1", "X", "?", "#",
+        "ERROR", "█", "†", "Ж", "NULL",
+        "0x00", "!", "Я", "∆", "Ж", "///"
+    ];
+
+    for (let i = 0; i < 75; i++) {
+
+        const s = document.createElement("div");
+
+        s.className = "symbol";
+
+        s.textContent =
+            symbols[Math.floor(Math.random() * symbols.length)];
+
+        s.style.left = Math.random() * 95 + "%";
+        s.style.top = Math.random() * 95 + "%";
+
+        s.style.fontSize =
+            (12 + Math.random() * 28) + "px";
+
+        s.style.animationDuration =
+            (0.1 + Math.random() * 0.4) + "s";
+
+        chaosBox.appendChild(s);
+
+    }
+
+    document.getElementById("chaosMessage").textContent =
+        "ТЫ НЕ ДОЛЖЕН БЫЛ ВОЗВРАЩАТЬСЯ";
+
+    await sleep(4000);
+
+    document.getElementById("chaosMessage").textContent =
+        "SYSTEM FAILURE";
+
+    document.body.classList.add("shake");
+
+    await sleep(1800);
+
+    chaosBox.style.display = "none";
+
+    document.body.classList.remove("shake");
+
+    document.getElementById("crash").style.display =
+        "block";
+
+}
+
+</script>
+
+</body>
+</html>
